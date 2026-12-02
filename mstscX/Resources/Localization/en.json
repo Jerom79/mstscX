@@ -307,6 +307,5 @@
   "Загрузка отменена или превышено время ожидания. Попробуйте снова.": "The download was cancelled or timed out. Try again.",
   "Не удалось подготовить обновление: {0}": "Could not prepare the update: {0}",
   "Проверить обновления": "Check for updates",
-  "Скрыть уведомление": "Dismiss notification",
-  "Демонстрация обновления: скачивание и установка отключены.": "Update preview: downloading and installation are disabled."
+  "Скрыть уведомление": "Dismiss notification"
 }

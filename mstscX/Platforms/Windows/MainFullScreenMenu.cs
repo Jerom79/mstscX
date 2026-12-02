@@ -240,14 +240,18 @@ internal sealed class MainFullScreenMenu : IDisposable
     private void OnTick(DispatcherQueueTimer sender, object args)
     {
         if (disposed || closed) { timer.Stop(); return; }
-        nint foreground = GetForegroundWindow();
-        if (!isFullScreen() || IsIconic(window) ||
-            (foreground != window && foreground != overlayHandle) ||
-            !GetCursorPos(out var point) || !ScreenToClient(window, ref point))
+        if (!isFullScreen() || IsIconic(window) || !IsWindowVisible(window) ||
+            !GetCursorPos(out var screenPoint))
         {
             SetVisible(false, animate: false);
             return;
         }
+        // Hover must work without foreground focus, but only over our exposed
+        // window (including native embedded RDP children), never through another app.
+        nint pointerRoot = GetAncestor(WindowFromPoint(screenPoint), 2); // GA_ROOT
+        bool pointerOverUs = pointerRoot == window || pointerRoot == overlayHandle;
+        var point = screenPoint;
+        if (!ScreenToClient(window, ref point)) return;
         double scale = Math.Max(96, GetDpiForWindow(window)) / 96d;
         GetClientRect(window, out var bounds);
         int height = (int)Math.Ceiling(PanelHeight * scale);
@@ -264,7 +268,7 @@ internal sealed class MainFullScreenMenu : IDisposable
             panel.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(dark
                 ? Windows.UI.Color.FromArgb(255, 20, 27, 37) : Windows.UI.Color.FromArgb(255, 248, 250, 253));
         }
-        bool inside = point.X >= 0 && point.X < bounds.Right && point.Y >= 0 &&
+        bool inside = pointerOverUs && point.X >= 0 && point.X < bounds.Right && point.Y >= 0 &&
             point.Y <= (visible ? height : 3 * scale);
         if (inside)
         {
@@ -339,6 +343,9 @@ internal sealed class MainFullScreenMenu : IDisposable
     [DllImport("user32.dll")] private static extern int SetWindowRgn(nint window, nint region, bool redraw);
     [DllImport("user32.dll")] private static extern bool ClientToScreen(nint window, ref Point point);
     [DllImport("user32.dll")] private static extern bool IsIconic(nint window);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint window);
+    [DllImport("user32.dll")] private static extern nint WindowFromPoint(Point point);
+    [DllImport("user32.dll")] private static extern nint GetAncestor(nint window, uint flags);
     [DllImport("user32.dll")] private static extern uint GetDpiForWindow(nint window);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(nint window);
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] private static extern nint SetWindowLongPtr(nint window, int index, nint value);

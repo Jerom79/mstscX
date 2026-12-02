@@ -54,15 +54,7 @@ public partial class MainPage
         }
         try
         {
-#if DEBUG
-            // Temporary visual preview; never included in Release builds.
-            await Task.Delay(200, token);
-            var current = AppUpdates.CurrentVersion;
-            var previewVersion = new Version(current.Major, current.Minor, current.Build, current.Revision + 1);
-            var update = new AppUpdate(previewVersion, "preview.exe", new Uri("https://github.com/Jerom79/mstscX"), 0, "");
-#else
             var update = await AppUpdates.CheckAsync(token);
-#endif
             if (mainWindowCloseApproved || token.IsCancellationRequested) return;
             if (update is not null)
             {
@@ -104,11 +96,6 @@ public partial class MainPage
 
     private async void OnUpdateAction(object? sender, EventArgs e)
     {
-#if DEBUG
-        // Preview data must never reach the real downloader or installer.
-        await Task.CompletedTask;
-        UpdateNoticeText.Text = L.T("Демонстрация обновления: скачивание и установка отключены.");
-#else
         if (availableUpdate is not { } update || downloadingUpdate || checkingUpdate) return;
         downloadingUpdate = true;
         UpdateAction.IsEnabled = false;
@@ -158,6 +145,5 @@ public partial class MainPage
             UpdateAction.IsEnabled = true;
             UpdateProgress.IsVisible = false;
         }
-#endif
     }
 }
