@@ -304,7 +304,22 @@ public partial class SessionPage : ContentView
             return;
         }
         if (setEmbeddedFullScreen is not null)
+        {
+            if (previousState == OverlappedPresenterState.Minimized &&
+                presenter.State != OverlappedPresenterState.Minimized && viewportVisible &&
+                viewport is { } element && session is { } restoredSession)
+            {
+                // Wait for WinUI's restore/layout notifications before repairing the
+                // native child surface. Do not activate it or renegotiate the desktop.
+                element.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+                {
+                    if (!HasEnded && viewportVisible && sessionWindow == sender && session == restoredSession &&
+                        sender.Presenter is OverlappedPresenter { State: not OverlappedPresenterState.Minimized })
+                        restoredSession.RefreshAfterWindowRestore();
+                });
+            }
             return;
+        }
 
         if (args.DidSizeChange)
             RememberWindowSize(sender);

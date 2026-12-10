@@ -995,6 +995,19 @@ internal sealed class RdpSession : IDisposable
             resizeTimer.Start();
     }
 
+    internal void RefreshAfterWindowRestore()
+    {
+        if (!loggedIn || !viewportVisible || hostWindow == 0 || IsIconic(parentWindow))
+            return;
+
+        // Restoring the parent can invalidate the XAML/native composition even
+        // when the viewport bounds are unchanged. Repaint without focus, sizing,
+        // remote display updates or reconnecting the ActiveX client.
+        UpdateCompositionRegions(redraw: false);
+        RedrawWindow(parentWindow, 0, 0, RedrawChildrenWithoutErase);
+        RedrawWindow(hostWindow, 0, 0, 0x0181); // INVALIDATE | ALLCHILDREN | UPDATENOW
+    }
+
     public void SetViewportVisible(bool visible)
     {
         if (viewportVisible == visible || hostWindow == 0)
