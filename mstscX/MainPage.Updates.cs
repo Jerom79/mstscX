@@ -81,7 +81,7 @@ public partial class MainPage
     {
         if (availableUpdate is not { } update) return;
         UpdateNoticeText.Text = L.F("Доступна версия {0}", update.Version);
-        UpdateAction.Text = updateInstaller is null ? L.T("Скачать обновление") : L.T("Установить и закрыть");
+        UpdateAction.Text = updateInstaller is null ? L.T("Скачать обновление") : L.T("Установить");
         UpdateAction.IsVisible = true;
         UpdateAction.IsEnabled = true;
         UpdateNotice.IsVisible = true;

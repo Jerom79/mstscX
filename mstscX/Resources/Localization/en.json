@@ -301,7 +301,7 @@
   "Не удалось проверить обновления. Повторите позже.": "Could not check for updates. Try again later.",
   "Доступна версия {0}": "Version {0} is available",
   "Скачать обновление": "Download update",
-  "Установить и закрыть": "Install and close",
+  "Установить": "Install",
   "Скачивание обновления: {0}%": "Downloading update: {0}%",
   "Не удалось запустить установщик.": "Could not start the installer.",
   "Загрузка отменена или превышено время ожидания. Попробуйте снова.": "The download was cancelled or timed out. Try again.",
